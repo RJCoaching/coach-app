@@ -10,12 +10,13 @@
         .card { background-color: #1e293b; border-radius: 1rem; padding: 1.2rem; margin-bottom: 1rem; border: 1px solid #334155; }
         .accent { color: #38bdf8; }
         .tab-active { color: #38bdf8; border-bottom: 3px solid #38bdf8; }
-        input[type="checkbox"] { width: 1.4rem; height: 1.4rem; accent-color: #38bdf8; cursor: pointer; }
+        input[type="checkbox"] { width: 1.3rem; height: 1.3rem; accent-color: #38bdf8; cursor: pointer; }
         input[type="number"], input[type="text"], textarea { background: #0f172a; border: 1px solid #334155; padding: 10px; border-radius: 8px; width: 100%; color: white; font-size: 0.9rem; }
         label { font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; font-weight: bold; margin-bottom: 4px; display: block; }
         .workout-box { background: #111827; padding: 10px; border-radius: 8px; border-left: 4px solid #38bdf8; margin-bottom: 12px; }
         .fuel-title { font-weight: 800; color: #10b981; font-size: 0.7rem; text-transform: uppercase; }
         .fuel-detail { font-size: 0.75rem; color: #cbd5e1; line-height: 1.2; }
+        .water-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
     </style>
 </head>
 <body class="p-4 max-w-md mx-auto">
@@ -38,7 +39,7 @@
         </div>
 
         <div class="card border-l-4 border-l-emerald-500">
-            <h2 class="text-md font-bold text-emerald-400 italic uppercase mb-3">Suggested Fuel (200g P)</h2>
+            <h2 class="text-md font-bold text-emerald-400 italic uppercase mb-3 text-center">Fuel Strategy (200g P)</h2>
             <div class="space-y-2">
                 <div class="fuel-item border-b border-slate-700 pb-2">
                     <div class="fuel-title">Meal 1: Foundation (45g P)</div>
@@ -52,13 +53,12 @@
                     <div class="fuel-title">Meal 3: Recovery (60g P)</div>
                     <div class="fuel-detail">10oz White Fish or Lean Steak + Asparagus.</div>
                 </div>
-                <div class="fuel-item pb-1">
+                <div class="fuel-item pb-1 text-center">
                     <div class="fuel-title">Snack (40g P)</div>
                     <div class="fuel-detail">1.5 scoops Whey or 1c Greek Yogurt.</div>
                 </div>
             </div>
         </div>
-        
         <button onclick="showTab('checklist')" class="w-full bg-slate-700/50 text-slate-300 font-bold py-3 rounded-xl border border-slate-600 uppercase text-[10px]">Proceed to Daily Logging →</button>
     </div>
 
@@ -70,6 +70,20 @@
                 <div><label>Steps</label><input type="number" id="steps" oninput="saveData()"></div>
             </div>
         </div>
+
+        <div class="card">
+            <h2 class="text-md font-bold mb-3 text-sky-400 italic uppercase">Water Intake (16oz each)</h2>
+            <div class="water-grid">
+                <input type="checkbox" class="water-check" onchange="saveData()">
+                <input type="checkbox" class="water-check" onchange="saveData()">
+                <input type="checkbox" class="water-check" onchange="saveData()">
+                <input type="checkbox" class="water-check" onchange="saveData()">
+                <input type="checkbox" class="water-check" onchange="saveData()">
+                <input type="checkbox" class="water-check" onchange="saveData()">
+            </div>
+            <p class="text-[9px] text-slate-500 mt-2 text-center uppercase tracking-widest">Goal: 96oz (approx 3L)</p>
+        </div>
+
         <div class="card">
             <h2 class="text-md font-bold mb-3 text-sky-400 italic uppercase">Discipline</h2>
             <div class="space-y-4 text-sm font-bold">
@@ -77,7 +91,6 @@
                 <label class="flex items-center justify-between"><span>Lifting Done</span><input type="checkbox" class="task-check" onchange="saveData()"></label>
                 <label class="flex items-center justify-between"><span>200g Protein</span><input type="checkbox" class="task-check" onchange="saveData()"></label>
                 <label class="flex items-center justify-between"><span>Under 2,075 kcal</span><input type="checkbox" class="task-check" onchange="saveData()"></label>
-                <label class="flex items-center justify-between"><span>3L Water</span><input type="checkbox" class="task-check" onchange="saveData()"></label>
             </div>
         </div>
         <button id="submitBtn" onclick="submitToSheet('log')" class="w-full bg-sky-500 text-white font-black py-4 rounded-xl shadow-lg uppercase italic tracking-widest active:scale-95 transition">Sync Daily Log</button>
@@ -131,11 +144,10 @@
             const dateSeed = new Date().toDateString();
             let seedValue = 0;
             for (let i = 0; i < dateSeed.length; i++) { seedValue += dateSeed.charCodeAt(i); }
-            let shuffled = rotatingOrders.sort(() => 0.5 - (seedValue % 10 / 10));
+            let shuffled = [...rotatingOrders].sort(() => 0.5 - (seedValue % 10 / 10));
             const selectedExtra = shuffled.slice(0, 2);
             const finalOrders = [...coreOrders, ...selectedExtra];
-            const container = document.getElementById('orders-list');
-            container.innerHTML = finalOrders.map((order, i) => `<p><span class="accent font-black">0${i+1}</span> ${order}</p>`).join('');
+            document.getElementById('orders-list').innerHTML = finalOrders.map((order, i) => `<p><span class="accent font-black">0${i+1}</span> ${order}</p>`).join('');
         }
 
         function showTab(tab) {
@@ -144,6 +156,7 @@
             ['morn','check','lift','journ'].forEach(t => document.getElementById(t+'-tab').classList.remove('tab-active'));
             const activeId = tab === 'morning' ? 'morn' : (tab === 'checklist' ? 'check' : (tab === 'lifting' ? 'lift' : 'journ'));
             document.getElementById(activeId+'-tab').classList.add('tab-active');
+            if(tab === 'morning') generateOrders(); // Force order update on tab switch
             if(tab === 'journal') updateCountdown();
         }
 
@@ -163,7 +176,8 @@
                 lift_1: document.getElementById('lift_1').value,
                 lift_2: document.getElementById('lift_2').value,
                 journal: document.getElementById('journal_entry').value,
-                checks: Array.from(document.querySelectorAll('.task-check')).map(c => c.checked)
+                checks: Array.from(document.querySelectorAll('.task-check')).map(c => c.checked),
+                water: Array.from(document.querySelectorAll('.water-check')).map(c => c.checked)
             };
             localStorage.setItem('coach_state', JSON.stringify(state));
         }
@@ -173,8 +187,8 @@
             if (!saved) return;
             const today = new Date().toLocaleDateString();
             if (saved.date === today) {
-                const checks = document.querySelectorAll('.task-check');
-                saved.checks.forEach((checked, i) => { if(checks[i]) checks[i].checked = checked; });
+                document.querySelectorAll('.task-check').forEach((c, i) => { if(saved.checks[i]) c.checked = saved.checks[i]; });
+                document.querySelectorAll('.water-check').forEach((c, i) => { if(saved.water && saved.water[i]) c.checked = saved.water[i]; });
                 document.getElementById('weight').value = saved.weight || "";
                 document.getElementById('steps').value = saved.steps || "";
             }
@@ -194,7 +208,9 @@
                 data.weight = document.getElementById('weight').value;
                 data.steps = document.getElementById('steps').value;
                 data.protein = 200; data.calories = 2075;
-                data.score = Array.from(document.querySelectorAll('.task-check')).filter(c => c.checked).length;
+                const taskScore = Array.from(document.querySelectorAll('.task-check')).filter(c => c.checked).length;
+                const waterScore = Array.from(document.querySelectorAll('.water-check')).filter(c => c.checked).length;
+                data.score = taskScore + (waterScore === 6 ? 1 : 0); // Bonus point if all water is checked
                 data.workout = `L1: ${document.getElementById('lift_1').value} | L2: ${document.getElementById('lift_2').value}`;
             }
             try {
